@@ -12,7 +12,7 @@ if(!url||!key){
  $('#v').innerHTML='<p>Настройка: данные из Supabase (Project Settings → API).</p>'+inp('u','Project URL')+inp('k','Publishable (anon) key')+b('s','Сохранить');
  on('s',()=>{if(val('k').startsWith('sb_secret_'))throw Error('это секретный ключ, нужен publishable');localStorage.su=val('u');localStorage.sk=val('k');location.reload()});
 }else{
- db=supabase.createClient(url,key);
+ db=supabase.createClient(new URL(url).origin,key);
  db.auth.onAuthStateChange((ev,s)=>{if(ev=='PASSWORD_RECOVERY')recovery=true;setTimeout(()=>draw(s),0)});
 }
 async function draw(s){say();
