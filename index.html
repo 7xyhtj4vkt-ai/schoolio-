@@ -1,0 +1,32 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SCHOOLIO: вход</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.45 system-ui,sans-serif;max-width:380px;margin:auto;padding:24px}h1{color:#0a5fd0}input,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #8886}button{background:#0a5fd0;color:#fff;border:0}</style>
+<h1>SCHOOLIO</h1><div id="v">Загрузка…</div><p id="m" role="status"></p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $=s=>document.querySelector(s),say=t=>$('#m').textContent=t||'',val=i=>$('#'+i).value.trim();
+const inp=(id,ph,type='text')=>`<input id="${id}" type="${type}" placeholder="${ph}" aria-label="${ph}" autocapitalize="off">`;
+const b=(id,t)=>`<button id="${id}">${t}</button>`;
+function on(id,fn){$('#'+id).onclick=async e=>{e.target.disabled=true;say('Подождите…');try{const r=await fn();if(r&&r.error)throw r.error}catch(x){say('Не получилось: '+x.message)}e.target.disabled=false}}
+let url,key,db,recovery=false;try{url=localStorage.su;key=localStorage.sk}catch(e){}
+if(!url||!key){
+ $('#v').innerHTML='<p>Настройка: данные из Supabase (Project Settings → API).</p>'+inp('u','Project URL')+inp('k','Publishable (anon) key')+b('s','Сохранить');
+ on('s',()=>{if(val('k').startsWith('sb_secret_'))throw Error('это секретный ключ, нужен publishable');localStorage.su=val('u');localStorage.sk=val('k');location.reload()});
+}else{
+ db=supabase.createClient(url,key);
+ db.auth.onAuthStateChange((ev,s)=>{if(ev=='PASSWORD_RECOVERY')recovery=true;setTimeout(()=>draw(s),0)});
+}
+async function draw(s){say();
+ if(!s){$('#v').innerHTML=inp('e','Почта','email')+inp('p','Пароль, от 8 символов','password')+b('in','Войти')+b('up','Зарегистрироваться')+b('re','Забыли пароль?');
+  const cred=()=>({email:val('e'),password:$('#p').value});
+  on('in',()=>db.auth.signInWithPassword(cred()));
+  on('up',async()=>{if($('#p').value.length<8)throw Error('пароль короче 8 символов');const r=await db.auth.signUp({...cred(),options:{emailRedirectTo:location.href.split('#')[0]}});if(!r.error)say('Проверьте почту и подтвердите адрес.');return r});
+  on('re',async()=>{const r=await db.auth.resetPasswordForEmail(val('e'),{redirectTo:location.href.split('#')[0]});if(!r.error)say('Письмо для восстановления отправлено.');return r});return}
+ if(recovery){$('#v').innerHTML=inp('np','Новый пароль','password')+b('sp','Сохранить пароль');
+  on('sp',async()=>{const r=await db.auth.updateUser({password:$('#np').value});if(!r.error){recovery=false;draw(s)}return r});return}
+ const {data,error}=await db.from('role_assignments').select('role');
+ if(error)return say('Ошибка базы: '+error.message);
+ if(data.some(x=>x.role=='superadmin'))$('#v').innerHTML='<h2>Вы суперадминистратор</h2><p>Вход настроен. Панель управления ещё не создана.</p>'+b('out','Выйти');
+ else{$('#v').innerHTML='<p>Введите одноразовый код суперадминистратора.</p>'+inp('c','Код')+b('go','Активировать')+b('out','Выйти');
+  on('go',async()=>{const r=await db.rpc('claim_superadmin',{code:val('c')});if(r.error)return r;if(!r.data)throw Error('код неверный, использован или просрочен');draw(s)})}
+ on('out',()=>db.auth.signOut())}
+</script></html>
