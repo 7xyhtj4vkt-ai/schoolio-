@@ -8,7 +8,9 @@ const inp=(id,ph,type='text')=>`<input id="${id}" type="${type}" placeholder="${
 const b=(id,t)=>`<button id="${id}">${t}</button>`;
 function on(id,fn){$('#'+id).onclick=async e=>{e.target.disabled=true;say('Подождите…');try{const r=await fn();if(r&&r.error)throw r.error}catch(x){say('Не получилось: '+x.message)}e.target.disabled=false}}
 let url,key,db,recovery=false;try{url=localStorage.su;key=localStorage.sk}catch(e){}
-if(!url||!key){
+url='https://xnfzzonulolxoyllkuzn.supabase.co/rest/v1/';
+key='sb_publishable_v_V_3Jb_6IYD1xQJbztWQA_EC9E6jFv';
+ if(!url||!key){
  $('#v').innerHTML='<p>Настройка: данные из Supabase (Project Settings → API).</p>'+inp('u','Project URL')+inp('k','Publishable (anon) key')+b('s','Сохранить');
  on('s',()=>{if(val('k').startsWith('sb_secret_'))throw Error('это секретный ключ, нужен publishable');localStorage.su=val('u');localStorage.sk=val('k');location.reload()});
 }else{
