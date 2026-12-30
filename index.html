@@ -31,4 +31,4 @@ async function draw(s){say();
  else{$('#v').innerHTML='<p>Введите одноразовый код суперадминистратора.</p>'+inp('c','Код')+b('go','Активировать')+b('out','Выйти');
   on('go',async()=>{const r=await db.rpc('claim_superadmin',{code:val('c')});if(r.error)return r;if(!r.data)throw Error('код неверный, использован или просрочен');draw(s)})}
  on('out',()=>db.auth.signOut())}
-</script><script src="admin11.js"></script></html>
+</script><script src="admin8.js"></script></html>
