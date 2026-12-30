@@ -206,3 +206,4 @@ const h=v.querySelector('h2');if(h&&h.textContent=='Вы суперадмини�
   h.nextElementSibling.textContent='Школы и их администраторы';const box=document.createElement('div');box.id='adm';box.dataset.super='1';v.querySelector('#out').before(box);panel(box)}};
 new MutationObserver(check).observe(v,{childList:true});check();
 })();
+(()=>{const t=document.createElement('p');t.textContent='Версия 13';t.style.cssText='text-align:center;opacity:.6';document.body.append(t)})();
